@@ -17,7 +17,7 @@ from tqdm import tqdm
 
 from config_utils import load_run_config
 from evaluation.cslr_wer import MIN_COUNT, STRIDE as WER_STRIDE, SYNONYMS_DB, TAU, evaluate_units, scoring_inputs
-from evaluation.dense_gloss import WINDOW_LEN, load_caption_units, segment_key, video_frame_rate, window_starts
+from evaluation.dense_gloss import WINDOW_LEN, load_caption_units, caption_unit_key, video_frame_rate, window_starts
 from evaluation.isolated_recognition import load_run_module
 from helpers import EmptyKeypointSide, write_json_atomic
 from data import release_dataset
@@ -48,15 +48,15 @@ def caption_unit_window_batches (db, mark_inputs, batch_size, max_units=None, ca
     starts_without_input is always empty for video inputs.
     """
     by_video = defaultdict(list)
-    for submission in release_dataset.isl_spot_units(db) :
-        by_video[submission['video_hash']].append(submission)
+    for unit in release_dataset.isl_spot_units(db) :
+        by_video[unit['video_hash']].append(unit)
 
     units_done = 0
-    for video_hash, submissions in tqdm(sorted(by_video.items()), desc='cslr videos') :
+    for video_hash, units in tqdm(sorted(by_video.items()), desc='cslr videos') :
         if caption_units is not None and video_hash not in {k[0] for k in caption_units} :
             continue
         fps = video_frame_rate(video_hash)
-        video_caption_units = tuple(sorted({segment_key(video_hash, s, fps) for s in submissions}, key=lambda k: k[1]))
+        video_caption_units = tuple(sorted({caption_unit_key(video_hash, s, fps) for s in units}, key=lambda k: k[1]))
         if caption_units is not None :
             video_caption_units = tuple(k for k in video_caption_units if k in caption_units)
             if not video_caption_units :
@@ -178,14 +178,14 @@ def score_cslr_windows (windows_by_caption_unit, db, hashes, titles) :
 
        {reference: {arm: {'wer', 'distance', 'target_tokens', 'miou', 'recall', 'units'}}}
 
-    reference says which marks are the target: 'all' marks | 'clip', only the marks bound to a dictionary sign
+    reference says which marks are scored: 'all' marks | 'bound', only the marks bound to a dictionary sign
     arm says whether a synonym of the target sign counts as correct: 'synonyms_off' | 'synonyms_on'
 
-    The paper reports scores['clip']['synonyms_on']. The per-unit records are keyed by '<video>_<start>_<end>'.
+    The paper reports scores['bound']['synonyms_on']. The per-unit records are keyed by '<video>_<start>_<end>'.
     """
-    submissions = release_dataset.isl_spot_units(db)
-    fps = {h: video_frame_rate(h) for h in {s['video_hash'] for s in submissions}}
-    by_caption_unit = {segment_key(s['video_hash'], s, fps[s['video_hash']]): s for s in submissions}
+    caption_units = release_dataset.isl_spot_units(db)
+    fps = {h: video_frame_rate(h) for h in {s['video_hash'] for s in caption_units}}
+    by_caption_unit = {caption_unit_key(s['video_hash'], s, fps[s['video_hash']]): s for s in caption_units}
     units = {}
     for caption_unit, windows in windows_by_caption_unit.items() :
         units[caption_unit] = {'windows': windows, 'caption': by_caption_unit[caption_unit]['cap_text'], 'tokens': by_caption_unit[caption_unit]['tokens']}

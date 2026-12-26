@@ -22,7 +22,6 @@ ANNOTATIONS_DB = osp.join(DATASET_DIR, 'annotations.db')
 CLASSES_JSON = osp.join(iu.METADATA_DIR, 'classes.json')
 SUBLOCALIZATION_JSON = osp.join(iu.METADATA_DIR, 'sublocalization.json')
 ISL_SPOT_VIDEO_DIR = 'videos/isl_spot'
-BOUND_SIGN_KIND = 'clip'  # sign_kind of a mark bound to a dictionary sign; None for every other mark
 NUM_CLASSES = 5570
 ALL_ROUNDS = (1, 2, 3, 4, 5, 6,)
 
@@ -69,8 +68,7 @@ def isl_spot_units (db) :
 
     tokens = defaultdict(list)
     for unit_id, gloss, t, sign_id in mark_rows :
-        sign_kind = BOUND_SIGN_KIND if sign_id else None
-        tokens[unit_id].append({'gloss': gloss, 't': t, 'sign_id': sign_id or None, 'sign_kind': sign_kind})
+        tokens[unit_id].append({'gloss': gloss, 't': t, 'sign_id': sign_id})
     unit_ids = {row[0] for row in unit_rows}
     assert set(tokens) <= unit_ids, f'(isl_spot_units): {len(set(tokens) - unit_ids)} marks of {db} belong to no unit'
 

@@ -30,7 +30,7 @@ def reference_window_frame_indices(path, decoded_frame_count, window_len, subloc
     """
     Returns the window_len frame indices of a reference clip that are shown to the model.
 
-    A dictionary clip holds one sign from start to end, so its frames are spread evenly over the whole clip.
+    A dictionary clip is 16 frames long, so all of it is used.
     An ISL-5K clip (file name starts with detected_) has extra frames around the sign, so its sublocalization record says which frames to take.
     """
     assert decoded_frame_count > 0, f'(reference_window_frame_indices): no frames decoded from {path}'

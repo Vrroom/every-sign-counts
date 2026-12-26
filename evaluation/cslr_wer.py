@@ -9,7 +9,7 @@ from data import release_dataset
 
 SYNONYMS_DB = release_dataset.ANNOTATIONS_DB  # its synonyms table gives every sign its synonym class
 BACKGROUND = ['no annotation']  # the label of a window with no sign
-REFERENCES = ('all', 'clip')  # which marks are the target: 'all' marks | 'clip', only the marks bound to a dictionary sign
+REFERENCES = ('all', 'bound')  # which marks are scored: 'all' marks | 'bound', only the marks bound to a dictionary sign
 TAU       = 0.0  # a window whose top score is below TAU counts as no sign
 MIN_COUNT = 5  # a predicted sign must last at least MIN_COUNT scored windows
 STRIDE    = 2  # every STRIDE-th window is scored
@@ -69,10 +69,10 @@ def acceptable_hashes_per_gt_token (tokens, by_title, class_index, reference) :
     assert reference in REFERENCES, f'(acceptable_hashes_per_gt_token): reference must be one of {REFERENCES}, got {reference!r}'
     out = []
     for token in tokens :
-        if reference == 'clip' and token['sign_kind'] != 'clip' :
+        if reference == 'bound' and not token['sign_id'] :
             continue
         acceptable = set(by_title.get(normalize_title(token['gloss']), set()))
-        if token['sign_kind'] == 'clip' and token['sign_id'] in class_index :
+        if token['sign_id'] in class_index :
             acceptable.add(token['sign_id'])
         out.append(sorted(acceptable))
     return out
@@ -144,8 +144,8 @@ def evaluate_units (units, class_index, by_title, synonyms, tau, min_count, stri
     """
     Returns (scores, records). Example:
 
-       scores['clip']['synonyms_on']  -> {'wer': 0.865, 'miou': 0.137, 'units': 613, ...}
-       records['clip']['synonyms_on'] -> {unit: {'predicted', 'target', 'distance', 'n_target', 'iou', 'recall'}}
+       scores['bound']['synonyms_on']  -> {'wer': 0.865, 'miou': 0.137, 'units': 613, ...}
+       records['bound']['synonyms_on'] -> {unit: {'predicted', 'target', 'distance', 'n_target', 'iou', 'recall'}}
     """
     out, records = {}, {}
     for reference in REFERENCES :

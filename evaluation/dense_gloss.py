@@ -32,8 +32,6 @@ FRAME_SIZE = 256
 
 TOKEN_HALF_SPAN = WINDOW_LEN // 2
 
-FILMED_SIGN_KIND = 'clip'
-
 
 def video_frame_rate (video_hash) :
     """ Returns the frames per second of the ISL-Spot video with this hash """
@@ -45,14 +43,14 @@ def video_frame_rate (video_hash) :
     assert fps > 0, f'(video_frame_rate): {path} reports fps={fps}'
     return fps
 
-def segment_key (video_hash, submission, fps) :
+def caption_unit_key (video_hash, unit, fps) :
     """
     Returns the caption unit as (video hash, first frame, end frame). The end frame is excluded.
 
     Example: a unit from 2.44 s to 19.8 s of a 25 fps video -> ('065e0e8f', 61, 495)
     """
-    start = int(round(submission['cap_start'] * fps))
-    end = int(round(submission['cap_end'] * fps))
+    start = int(round(unit['cap_start'] * fps))
+    end = int(round(unit['cap_end'] * fps))
     return (video_hash, start, end)
 
 
@@ -135,7 +133,7 @@ def load_caption_units (video_hash, caption_units, mark_inputs) :
        ('065e0e8f', 61, 495),  434, [434, 3, 256, 256] uint8 tensor
        ('065e0e8f', 495, 900), 405, [405, 3, 256, 256] uint8 tensor
 
-    A unit whose end runs past the end of the video has fewer rows than its key says.
+    A caption unit whose end runs past the end of the video has fewer rows than its end frame says.
     """
     if mark_inputs.frame_size is None :
         units = [(caption_unit, None) for caption_unit in caption_units]
@@ -150,13 +148,13 @@ def collect_target_video_features (model, db) :
     """ Returns {caption unit: [N_windows, D] features}, the backbone features of every 16-frame window of every caption unit of db """
     device = next(model.parameters()).device
     by_video = defaultdict(list)
-    for submission in release_dataset.isl_spot_units(db):
-        by_video[submission['video_hash']].append(submission)
+    for unit in release_dataset.isl_spot_units(db):
+        by_video[unit['video_hash']].append(unit)
 
     out = {}
-    for video_hash, submissions in tqdm(sorted(by_video.items()), desc='target features'):
+    for video_hash, units in tqdm(sorted(by_video.items()), desc='target features'):
         fps = video_frame_rate(video_hash)
-        keys = sorted({segment_key(video_hash, s, fps) for s in submissions},
+        keys = sorted({caption_unit_key(video_hash, s, fps) for s in units},
                       key=lambda k: k[1])
         for key, frames in cropped_unit_frames(video_hash, keys):
             starts = window_starts(key[1], key[1] + len(frames))
@@ -178,13 +176,10 @@ def corpus_store () :
 def annotated_sign_ids (db) :
     """ Returns the sorted hashes of the dictionary signs that at least one mark of db is bound to """
     tokens = [t for s in release_dataset.isl_spot_units(db) for t in s['tokens']]
-    filmed = {t['sign_id'] for t in tokens
-              if t['sign_id'] and t['sign_kind'] == FILMED_SIGN_KIND}
-    mocap = {t['sign_id'] for t in tokens if t['sign_id'] and t['sign_kind'] != FILMED_SIGN_KIND}
+    bound = {t['sign_id'] for t in tokens if t['sign_id']}
     unbound = sum(1 for t in tokens if not t['sign_id'])
-    print(f'(annotated_sign_ids): {len(tokens)} tokens -> {len(filmed)} filmed signs; '
-          f'skipped {len(mocap)} mocap-only signs and {unbound} unbound tokens')
-    return sorted(filmed)
+    print(f'(annotated_sign_ids): {len(tokens)} marks -> {len(bound)} signs with a bound mark; skipped {unbound} unbound marks')
+    return sorted(bound)
 
 
 def reference_paths_for_sign (store, sign_id, use_corpus_positives=True) :
@@ -250,11 +245,11 @@ def map_target_clips_segments_to_source_hash (db) :
     """
     out = defaultdict(lambda: defaultdict(list))
     dropped = 0
-    for submission in release_dataset.isl_spot_units(db):
-        fps = video_frame_rate(submission['video_hash'])
-        key = segment_key(submission['video_hash'], submission, fps)
-        for token in submission['tokens']:
-            if not token['sign_id'] or token['sign_kind'] != FILMED_SIGN_KIND:
+    for unit in release_dataset.isl_spot_units(db):
+        fps = video_frame_rate(unit['video_hash'])
+        key = caption_unit_key(unit['video_hash'], unit, fps)
+        for token in unit['tokens']:
+            if not token['sign_id']:
                 continue
             frame = int(round(token['t'] * fps))
             if not key[1] <= frame < key[2]:

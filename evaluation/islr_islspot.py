@@ -1,4 +1,4 @@
-""" Take ISL-Spot and for each spotting that is bound to a dictionary, classify it and then check accuracy
+""" Take ISL-Spot and for each mark that is bound to a dictionary sign, classify it and then check accuracy
 
 Run from the repo root as: python -m evaluation.islr_islspot --run_dir $ISL_ROOT/runs/t03_corpus_swin_full_finetune_raw --out_json results/islr_islspot_swin.json
 """
@@ -15,7 +15,7 @@ from tqdm import tqdm
 from config_utils import load_run_config
 from evaluation.cslr import run_class_vocab
 from evaluation.dense_gloss import FRAME_SIZE, TOKEN_HALF_SPAN, WINDOW_LEN, load_caption_units, \
-    map_target_clips_segments_to_source_hash, segment_key, video_frame_rate, window_starts
+    map_target_clips_segments_to_source_hash, caption_unit_key, video_frame_rate, window_starts
 from evaluation.isolated_recognition import load_run_module, per_class_top_k_accuracy, top_k_accuracy
 from evaluation.retrieval import reference_to_tensor
 from helpers import EmptyKeypointSide, write_json_atomic
@@ -160,7 +160,7 @@ def top_entries (top, hashes) :
 def unit_mark_batches (db, class_index, mark_inputs, batch_size, max_units=None) :
     """ Yields (key, marks, batch, skipped_marks) per batch of a caption unit's bound marks, over the first max_units units in sorted order.
 
-    key is the unit (video_hash, start, end), marks the batch's [(sign_id, frame)] and batch the (B, ...) inputs mark_inputs makes for them.
+    key is the caption unit (video_hash, start, end), marks the batch's [(sign_id, frame)] and batch the (B, ...) inputs mark_inputs makes for them.
 
     A mark whose mark_input raises EmptyKeypointSide goes to skipped_marks instead, and batch is None when no mark of it was built.
 
@@ -297,9 +297,9 @@ if __name__ == "__main__" :
     metrics, out = islr(model, db, hashes, VideoMarkInputs(), batch_size=args.batch_size, max_units=args.max_units)
     print('(main):', {key: round(value, 3) for key, value in metrics.items()})
 
-    submissions = release_dataset.isl_spot_units(db)
-    fps = {h: video_frame_rate(h) for h in {s['video_hash'] for s in submissions}}
-    units = {segment_key(s['video_hash'], s, fps[s['video_hash']]): s for s in submissions}
+    caption_units = release_dataset.isl_spot_units(db)
+    fps = {h: video_frame_rate(h) for h in {s['video_hash'] for s in caption_units}}
+    units = {caption_unit_key(s['video_hash'], s, fps[s['video_hash']]): s for s in caption_units}
     os.makedirs(osp.dirname(osp.abspath(args.out_json)), exist_ok=True)
     metrics_path = args.out_json[:-len('.json')] + '_metrics.json'
     write_json_atomic(metrics_path, {'run_dir': run_dir, 'max_units': args.max_units, 'metrics': metrics})
