@@ -40,8 +40,7 @@ python -m data.release_dataset
 
 ## Run
 
-All of it, one command after the other on one GPU:
-
+Evaluates all baselines on our dataset.
 ```bash
 bash scripts/reproduce.sh --outdir results
 ```
