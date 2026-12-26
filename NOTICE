@@ -1,0 +1,70 @@
+Third-party code in this repository
+
+The repository's own code is under the Apache License 2.0 (see LICENSE). The files below come from other
+projects and keep their own terms.
+
+1. SignMatch
+   Files    models/signmatch.py
+   Source   https://github.com/ryanwongsa/signmatch
+   Terms    SignMatch Non-Commercial License, reproduced at the end of this file.
+            The two SignMatch checkpoints of this release were finetuned from signmatch_rgb_v1.pt and carry this licence.
+
+2. Hiera
+   Files    models/hiera/
+   Source   https://github.com/facebookresearch/hiera, as carried by the SignMatch repository
+   Terms    Apache License 2.0, see models/hiera/LICENSE. hiera.py and hiera_nodec_mae.py were modified, as their headers say.
+
+3. cslr2
+   Files    third_party/cslr2/
+   Source   https://github.com/gulvarol/cslr2, commit 5f3bd697e1d2e184a5882cbbd0da64ce9455fd28
+   Terms    MIT License, see third_party/cslr2/LICENSE.
+
+4. Video Swin
+   Files    models/videoswin.py and the load function of utils.py
+   Source   https://github.com/prajwalkr/transpeller
+   Terms    The Transpeller README states: "The code, models, and the released annotations are bound by the
+            exact same licensing terms stated on the official BOBSL page"
+            (https://www.robots.ox.ac.uk/~vgg/data/bobsl/#data).
+            The two Video Swin checkpoints of this release were finetuned from video-swin-s.pth.
+
+Installed separately: sign-detect (Apache License 2.0) and dwpose_io, both under https://github.com/Longtail-AI-Foundation.
+
+
+---- begin SignMatch Non-Commercial License ----
+SignMatch Non-Commercial License
+
+Copyright (c) 2026, SignMatch contributors
+
+This software and associated documentation files (the "Software") are licensed for non-commercial use only.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this Software to use, copy, modify, merge, publish, distribute, and/or
+sublicense the Software for non-commercial purposes only, subject to the
+following conditions:
+
+1. The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+2. Commercial use is strictly prohibited. "Commercial use" includes, but is not
+   limited to, selling, licensing, renting, sublicensing, or otherwise
+   monetizing the Software or any derived work, using the Software as part of a
+   paid service, or providing it to others in exchange for money, fees,
+   subscriptions, advertising revenue, or any other commercial benefit.
+
+3. The Software may be used for personal, educational, research, or other
+   non-commercial purposes only.
+
+4. Any modifications or derivative works must also remain non-commercial and
+   must retain this notice.
+
+5. The Software is provided "AS IS", without warranty of any kind, express or
+   implied, including but not limited to warranties of merchantability,
+   fitness for a particular purpose, and noninfringement. In no event shall
+   the authors or copyright holders be liable for any claim, damages, or other
+   liability, whether in an action of contract, tort, or otherwise, arising
+   from, out of, or in connection with the Software or the use or other dealings
+   in the Software.
+
+For any commercial use or licensing inquiries, please contact the copyright
+holder for written permission.
+---- end SignMatch Non-Commercial License ----
