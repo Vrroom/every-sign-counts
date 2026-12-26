@@ -6,7 +6,7 @@ We release our evaluation code and checkpoints for the paper *Every Sign Counts:
 
 ## Install
 
-Python 3.10 and one CUDA GPU. The paper's numbers were produced with torch 2.5.0 built for CUDA 12.4.
+Needs Python 3.10 and one CUDA GPU. The paper's numbers were produced with torch 2.5.0 built for CUDA 12.4.
 
 ```bash
 git clone https://github.com/Vrroom/every-sign-counts.git
